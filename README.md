@@ -47,7 +47,7 @@ The objective is to implement and compare two optimization approaches:
 
 ## Experimental protocol
 
-Grid sizes: 5×5, 10×10, 20×20, 30×30 and 50×50.
+Grid sizes: 5×5, 10×10, 20×20, 30×30 and 50×50
 
 Three instances per size, with identical instances, solver, hardware and a 600-second time limit for both methods.
 
