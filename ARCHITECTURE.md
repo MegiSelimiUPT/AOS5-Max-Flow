@@ -107,6 +107,12 @@ Both functions return a `dict` with the following keys (covering all metrics req
     # Column Generation specific metrics (set to None in Compact ILP):
     "num_iterations": int | None,   # Number of master-pricing iterations
     "num_paths": int | None,        # Total number of paths generated (including initial path(s))
-    "min_cut_arcs": list | None,    # List of (u, v) tuples forming the minimum cut from final duals
+    "min_cut_arcs": list | None,    # List of (u, v) tuples forming the minimum cut (ONLY if status == "optimal")
 }
 ```
+
+### Time Limit & Unfinished Run Semantics
+
+1. **End-to-End Wall-Clock Budget**: `time_limit` (600 seconds in the benchmark protocol) applies to the **entire solver execution** — i.e., the full master-and-pricing loop in Column Generation (passing the remaining time budget to each LP solve rather than 600 seconds per LP), and total model construction plus MIP solve time in Compact ILP.
+2. **Best Feasible Flow on Timeout**: When a run terminates early due to the time limit (`status == "time_limit"`), the solver returns the **best feasible `s-t` flow** (`max_flow` and `arc_flows`) found up to that point (defaulting to `0.0` flow on all arcs if no non-trivial feasible solution was completed yet).
+3. **Minimum Cut Only at Optimality**: In Column Generation, dual variables only define a valid minimum `s-t` cut once pricing proves no augmenting path with length `< 1` exists. Therefore, `min_cut_arcs` is populated **only when `status == "optimal"`**, and must be `None` whenever `status != "optimal"` (as well as in Compact ILP).
